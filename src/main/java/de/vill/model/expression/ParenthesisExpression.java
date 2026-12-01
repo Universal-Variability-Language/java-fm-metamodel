@@ -70,7 +70,7 @@ public class ParenthesisExpression extends Expression {
 
     @Override
     public List<VariableReference> getReferences() {
-        return List.of();
+        return content.getReferences();
     }
 
     @Override
