@@ -4,15 +4,15 @@
 
     <groupId>io.github.universal-variability-language</groupId>
     <artifactId>fm-metamodel</artifactId>
-    <version>1.1</version>
+    <version>1.1.1</version>
 
     <name>UVL Java Metamodel</name>
     <description>This project host a java feature model metamodel for UVL </description>
     <url>https://github.com/Universal-Variability-Language/java-fm-metamodel</url>
     <licenses>
         <license>
-            <name>MIT</name>
-            <url>https://opensource.org/licenses/mit</url>
+            <name>LGPL-3.0</name>
+            <url>https://opensource.org/license/lgpl-3-0</url>
             <distribution>repo</distribution>
         </license>
     </licenses>
@@ -32,9 +32,9 @@
         </developer>
         <developer>
             <name>Chico Sundermann</name>
-            <email>chico.sundermann@uni-ulm.de</email>
-            <organization>University of Ulm</organization>
-            <organizationUrl>https://www.uni-ulm.de/in/sp/team/chico-sundermann/</organizationUrl>
+            <email>chico.sundermann@tu-braunschweig.de</email>
+            <organization>TU Braunschweig</organization>
+            <organizationUrl>https://www.tu-braunschweig.de/isf/team/chico-sundermann</organizationUrl>
         </developer>
         <developer>
             <name>Kevin Feichtinger</name>
@@ -48,17 +48,16 @@
         <connection>scm:git:git@github.com:Universal-Variability-Language/java-fm-metamodel.git</connection>
         <developerConnection>scm:git:git@github.com:Universal-Variability-Language/java-fm-metamodel.git</developerConnection>
         <url>https://github.com/Universal-Variability-Language/java-fm-metamodel</url>
-      <tag>HEAD</tag>
     </scm>
 
     <distributionManagement>
         <snapshotRepository>
-            <id>ossrh</id>
-            <url>https://s01.oss.sonatype.org/content/repositories/snapshots</url>
+            <id>central</id>
+            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
         </snapshotRepository>
         <repository>
-            <id>ossrh</id>
-            <url>https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+            <id>central</id>
+            <url>https://central.sonatype.com/</url>
         </repository>
     </distributionManagement>
 
@@ -79,7 +78,7 @@
         <dependency>
             <groupId>io.github.universal-variability-language</groupId>
             <artifactId>uvl-parser</artifactId>
-            <version>0.5.0</version>
+            <version>0.5.1</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -140,14 +139,14 @@
             </plugin>
 
             <plugin>
-                <groupId>org.sonatype.plugins</groupId>
-                <artifactId>nexus-staging-maven-plugin</artifactId>
-                <version>1.7.0</version>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>0.11.0</version>
                 <extensions>true</extensions>
                 <configuration>
-                    <serverId>ossrh</serverId>
-                    <nexusUrl>https://s01.oss.sonatype.org/</nexusUrl>
-                    <autoReleaseAfterClose>true</autoReleaseAfterClose>
+                    <publishingServerId>central</publishingServerId>
+                    <autoPublish>true</autoPublish>
+                    <skipPublishing>${skipCentralPublishing}</skipPublishing>
                 </configuration>
             </plugin>
 
