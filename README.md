@@ -50,7 +50,7 @@ Add the following to your `pom.xml`:
 <dependency>
   <groupId>io.github.universal-variability-language</groupId>
   <artifactId>fm-metamodel</artifactId>
-  <version>1.1</version>
+  <version>1.1.1</version>
 </dependency>
 ```
 
