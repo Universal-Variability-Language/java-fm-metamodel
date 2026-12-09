@@ -30,6 +30,7 @@ import de.vill.model.expression.DivExpression;
 import de.vill.model.expression.Expression;
 import de.vill.model.expression.LengthAggregateFunctionExpression;
 import de.vill.model.expression.LiteralExpression;
+import de.vill.model.expression.ModExpression;
 import de.vill.model.expression.MulExpression;
 import de.vill.model.expression.NumberExpression;
 import de.vill.model.expression.ParenthesisExpression;
@@ -569,6 +570,17 @@ public class UVLListener extends UVLJavaParserBaseListener {
         Expression right = expressionStack.pop();
         Expression left = expressionStack.pop();
         Expression expression = new DivExpression(left, right);
+        expressionStack.push(expression);
+        Token t = ctx.getStart();
+        int line = t.getLine();
+        expression.setLineNumber(line);
+    }
+
+    @Override
+    public void exitModExpression(UVLJavaParser.ModExpressionContext ctx) {
+        Expression right = expressionStack.pop();
+        Expression left = expressionStack.pop();
+        Expression expression = new ModExpression(left, right);
         expressionStack.push(expression);
         Token t = ctx.getStart();
         int line = t.getLine();
