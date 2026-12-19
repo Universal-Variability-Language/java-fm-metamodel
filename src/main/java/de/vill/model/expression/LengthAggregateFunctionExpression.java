@@ -1,5 +1,6 @@
 package de.vill.model.expression;
 
+import de.vill.model.Attribute;
 import de.vill.model.Feature;
 import de.vill.model.building.VariableReference;
 import de.vill.util.Constants;
@@ -40,6 +41,13 @@ public class LengthAggregateFunctionExpression extends Expression {
 
     @Override
     public double evaluate(final Set<Feature> selectedFeatures) {
+        if (reference instanceof Attribute<?>) {
+            Attribute<?> attribute = (Attribute<?>) reference;
+            if (selectedFeatures.contains(attribute.getFeature()) && attribute.getValue() instanceof String) {
+                return ((String) attribute.getValue()).length();
+            }
+            return 0;
+        }
         final Optional<Feature> feature = selectedFeatures.stream()
             .filter(f -> f.getFeatureName().equals(reference.getIdentifier())) // TODO: Is this correct?
             .findFirst();

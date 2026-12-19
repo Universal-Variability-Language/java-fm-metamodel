@@ -8,6 +8,7 @@ import uvl.UVLJavaParser;
 import uvl.UVLJavaParserBaseListener;
 
 import de.vill.exception.ParseError;
+import de.vill.util.Constants;
 import de.vill.exception.ParseErrorList;
 import de.vill.model.constraint.AndConstraint;
 import de.vill.model.constraint.Constraint;
@@ -26,7 +27,9 @@ import de.vill.model.constraint.ParenthesisConstraint;
 import de.vill.model.expression.AddExpression;
 import de.vill.model.expression.AggregateFunctionExpression;
 import de.vill.model.expression.AvgAggregateFunctionExpression;
+import de.vill.model.expression.CeilAggregateFunctionExpression;
 import de.vill.model.expression.DivExpression;
+import de.vill.model.expression.FloorAggregateFunctionExpression;
 import de.vill.model.expression.Expression;
 import de.vill.model.expression.LengthAggregateFunctionExpression;
 import de.vill.model.expression.LiteralExpression;
@@ -643,14 +646,49 @@ public class UVLListener extends UVLJavaParserBaseListener {
         expression.setLineNumber(line);
     }
 
+    private void pushNumericAggregateFunction(
+            UVLJavaParser.NumericAggregateFunctionContext ctx,
+            VariableReference reference,
+            Expression expression) {
+        if (!(reference instanceof Attribute<?>) || !((Attribute<?>) reference).getType().equals(Constants.NUMBER)) {
+            errorList.add(new ParseError("Numeric Aggregate Function can only be used with numeric attributes"));
+            expressionStack.push(new NumberExpression(0));
+            return;
+        }
+        fmBuilder.addLanguageLevel(LanguageLevel.ARITHMETIC_LEVEL);
+        fmBuilder.addLanguageLevel(LanguageLevel.AGGREGATE_FUNCTION);
+        fmBuilder.getFeatureModel().getAggregateFunctionsWithRootFeature().add(expression);
+        expressionStack.push(expression);
+        Token t = ctx.getStart();
+        int line = t.getLine();
+        expression.setLineNumber(line);
+    }
+
+    @Override
+    public void exitFloorAggregateFunction(UVLJavaParser.FloorAggregateFunctionContext ctx) {
+        VariableReference reference = ParsingUtilities.resolveReference(ctx.reference().getText(), fmBuilder.getFeatureModel());
+        pushNumericAggregateFunction(ctx, reference, new FloorAggregateFunctionExpression(reference));
+    }
+
+    @Override
+    public void exitCeilAggregateFunction(UVLJavaParser.CeilAggregateFunctionContext ctx) {
+        VariableReference reference = ParsingUtilities.resolveReference(ctx.reference().getText(), fmBuilder.getFeatureModel());
+        pushNumericAggregateFunction(ctx, reference, new CeilAggregateFunctionExpression(reference));
+    }
+
     @Override
     public void exitLengthAggregateFunction(UVLJavaParser.LengthAggregateFunctionContext ctx) {
         fmBuilder.addLanguageLevel(LanguageLevel.TYPE_LEVEL);
         fmBuilder.addLanguageLevel(LanguageLevel.STRING_CONSTRAINTS);
 
         VariableReference reference = ParsingUtilities.resolveReference(ctx.reference().getText(), fmBuilder.getFeatureModel());
-        if (!(reference instanceof Feature) || !((Feature) reference).getFeatureType().equals(FeatureType.STRING)) {
+        boolean stringFeature = reference instanceof Feature
+                && ((Feature) reference).getFeatureType().equals(FeatureType.STRING);
+        boolean stringAttribute = reference instanceof Attribute<?>
+                && ((Attribute<?>) reference).getType().equals(Constants.STRING);
+        if (!stringFeature && !stringAttribute) {
             errorList.add(new ParseError("Length Aggregate Function can only be used with String features"));
+            expressionStack.push(new NumberExpression(0));
             return;
         }
 
