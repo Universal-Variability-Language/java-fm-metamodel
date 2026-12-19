@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Paths;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -16,16 +17,16 @@ import de.vill.model.constraint.ExpressionConstraint;
 
 public class RoundingAndLengthParsingTest {
 
-    private FeatureModel parseModel(String model) {
-        return new UVLModelFactory().parse(model);
+    private static final String AGGREGATE_MODEL_DIRECTORY =
+            "src/test/resources/test_resources/parsing/arithmetic_level/aggregate_functions";
+
+    private FeatureModel parseModel(String filename) {
+        return new UVLModelFactory().parse(Paths.get(AGGREGATE_MODEL_DIRECTORY, filename));
     }
 
-    private void assertConstraintEvaluates(FeatureModel fm, String featureName, double expected) {
-        assertEquals(1, fm.getOwnConstraints().size());
-        Constraint constraint = fm.getOwnConstraints().get(0);
+    private void assertConstraintEvaluates(Constraint constraint, Feature feature, double expected) {
         assertTrue(constraint instanceof ExpressionConstraint);
         ExpressionConstraint equation = (ExpressionConstraint) constraint;
-        Feature feature = fm.getFeatureMap().get(featureName);
         assertNotNull(feature);
         Set<Feature> selected = Set.of(feature);
         assertEquals(expected, equation.getLeft().evaluate(selected), 0.0001);
@@ -34,40 +35,22 @@ public class RoundingAndLengthParsingTest {
 
     @Test
     void floorOnNumericAttributeParsesAndEvaluates() {
-        FeatureModel fm = parseModel(
-                "features\n"
-                        + "    R\n"
-                        + "        mandatory\n"
-                        + "            B {Price 3.7}\n"
-                        + "constraints\n"
-                        + "    floor(B.Price) == 3\n");
+        FeatureModel fm = parseModel("floor.uvl");
         assertEquals("floor(B.Price) == 3", fm.getOwnConstraints().get(0).toString());
-        assertConstraintEvaluates(fm, "B", 3.0);
+        assertConstraintEvaluates(fm.getConstraints().get(0), fm.getFeatureMap().get("B"), 3.0);
     }
 
     @Test
     void ceilOnNumericAttributeParsesAndEvaluates() {
-        FeatureModel fm = parseModel(
-                "features\n"
-                        + "    R\n"
-                        + "        mandatory\n"
-                        + "            B {Price 3.7}\n"
-                        + "constraints\n"
-                        + "    ceil(B.Price) == 4\n");
+        FeatureModel fm = parseModel("ceil.uvl");
         assertEquals("ceil(B.Price) == 4", fm.getOwnConstraints().get(0).toString());
-        assertConstraintEvaluates(fm, "B", 4.0);
+        assertConstraintEvaluates(fm.getConstraints().get(0), fm.getFeatureMap().get("B"), 4.0);
     }
 
     @Test
     void lenOnStringAttributeParsesAndEvaluates() {
-        FeatureModel fm = parseModel(
-                "features\n"
-                        + "    R\n"
-                        + "        mandatory\n"
-                        + "            B {Name 'Fun'}\n"
-                        + "constraints\n"
-                        + "    len(B.Name) == 3\n");
+        FeatureModel fm = parseModel("len.uvl");
         assertEquals("len(B.Name) == 3", fm.getOwnConstraints().get(0).toString());
-        assertConstraintEvaluates(fm, "B", 3.0);
+        assertConstraintEvaluates(fm.getConstraints().get(0), fm.getFeatureMap().get("B"), 3.0);
     }
 }
