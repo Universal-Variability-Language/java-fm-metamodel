@@ -18,6 +18,7 @@ public abstract class AggregateFunctionExpression extends Expression {
 
 
     public AggregateFunctionExpression(GlobalAttribute attribute) {
+        assert(attribute != null);
         this.attribute = attribute;
     }
 
@@ -60,7 +61,12 @@ public abstract class AggregateFunctionExpression extends Expression {
         final StringBuilder result = new StringBuilder();
         result.append(functionName).append("(");
 
+        if (attribute != null) {
+            result.append(addNecessaryQuotes(attribute.getIdentifier()));
+        }
+
         if (rootFeature != null) {
+            result.append(", ");
             if (withSubmodels) {
                 result.append(addNecessaryQuotes(rootFeature.getIdentifier()));
             } else {
@@ -68,12 +74,6 @@ public abstract class AggregateFunctionExpression extends Expression {
             }
         }
 
-        if (attribute != null) {
-            if (rootFeature!= null) {
-                result.append(", ");
-            }
-            result.append(addNecessaryQuotes(attribute.getIdentifier()));
-        }
         result.append(")");
         return result.toString();
     }
