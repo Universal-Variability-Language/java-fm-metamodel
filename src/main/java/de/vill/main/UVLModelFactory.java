@@ -428,6 +428,18 @@ public class UVLModelFactory {
                     ImportedVariablePlaceholder placeholder = (ImportedVariablePlaceholder) lengthAggregateFunctionExpression.getReference();
                     lengthAggregateFunctionExpression.setReference(resolvePlaceholder(placeholder, featureModel));
                 }
+            } else if (current instanceof FloorAggregateFunctionExpression) {
+                FloorAggregateFunctionExpression floorExpression = (FloorAggregateFunctionExpression) current;
+                if (floorExpression.getReference() instanceof ImportedVariablePlaceholder) {
+                    ImportedVariablePlaceholder placeholder = (ImportedVariablePlaceholder) floorExpression.getReference();
+                    floorExpression.setReference(resolvePlaceholder(placeholder, featureModel));
+                }
+            } else if (current instanceof CeilAggregateFunctionExpression) {
+                CeilAggregateFunctionExpression ceilExpression = (CeilAggregateFunctionExpression) current;
+                if (ceilExpression.getReference() instanceof ImportedVariablePlaceholder) {
+                    ImportedVariablePlaceholder placeholder = (ImportedVariablePlaceholder) ceilExpression.getReference();
+                    ceilExpression.setReference(resolvePlaceholder(placeholder, featureModel));
+                }
             } else if (current instanceof LiteralExpression) {
                 LiteralExpression literalExpression = (LiteralExpression) current;
                 if (literalExpression.getContent() instanceof ImportedVariablePlaceholder) {
