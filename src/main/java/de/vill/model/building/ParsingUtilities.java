@@ -31,7 +31,11 @@ public final class ParsingUtilities {
         int upperBound;
         if (cardinalityString.contains("..")) {
             lowerBound = Integer.parseInt(cardinalityString.substring(1, cardinalityString.indexOf("..")));
-            upperBound = Integer.parseInt(cardinalityString.substring(cardinalityString.indexOf("..") + 2, cardinalityString.length() - 1));
+            String upperBoundString = cardinalityString.substring(cardinalityString.indexOf("..") + 2, cardinalityString.length() - 1).trim();
+            if ("*".equals(upperBoundString)) {
+                return new Cardinality(lowerBound);
+            }
+            upperBound = Integer.parseInt(upperBoundString);
         } else {
             lowerBound = Integer.parseInt(cardinalityString.substring(1, cardinalityString.length() - 1));
             upperBound = lowerBound;
