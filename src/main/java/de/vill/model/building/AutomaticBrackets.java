@@ -60,6 +60,7 @@ public class AutomaticBrackets {
         expressionPrecedenceLookup.put(SubExpression.class, ADD_SUB_PRECEDENCE);
         expressionPrecedenceLookup.put(MulExpression.class, MULT_DIV_PRECEDENCE);
         expressionPrecedenceLookup.put(DivExpression.class, MULT_DIV_PRECEDENCE);
+        expressionPrecedenceLookup.put(ModExpression.class, MULT_DIV_PRECEDENCE);
 
         // unary
         expressionPrecedenceLookup.put(AvgAggregateFunctionExpression.class, UNARY_EXPRESSION_PRECEDENCE);

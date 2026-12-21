@@ -61,4 +61,20 @@ class BracketsTest {
         assert new MulExpression(simpleDiv, simpleDiv).toString().equals("(C / D) * (C / D)");
     }
 
+    @Test
+    void testModuloExpressions() {
+        Expression simpleAdd = new AddExpression(C,D);
+        Expression simpleMod = new ModExpression(C,D);
+
+        // add-mod
+        assert new AddExpression(simpleMod, simpleMod).toString().equals("C % D + C % D");
+        assert new ModExpression(simpleAdd, simpleAdd).toString().equals("(C + D) % (C + D)");
+
+        // mod-mod
+        assert new ModExpression(C, simpleMod).toString().equals("C % (C % D)");
+
+        // mult-mod
+        assert new MulExpression(simpleMod, simpleMod).toString().equals("(C % D) * (C % D)");
+    }
+
 }
