@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import de.vill.main.UVLModelFactory;
+import de.vill.model.Cardinality;
 import de.vill.model.FeatureModel;
 
 public class ParsingTests {
@@ -119,6 +120,24 @@ public class ParsingTests {
     @Test
     void testFeatureCardinality() throws Exception {
         testModelParsing(FEATURE_CARDINALITY);
+    }
+
+    @Test
+    void testUnboundedFeatureCardinality() throws Exception {
+        final FeatureModel model = new UVLModelFactory().parse(
+            "features\n    R\n        optional\n            F cardinality [1..*]\n");
+        final Cardinality cardinality = model.getFeatureMap().get("F").getCardinality();
+        assertEquals(1, cardinality.lower);
+        assertEquals(Integer.MAX_VALUE, cardinality.upper);
+    }
+
+    @Test
+    void testUnboundedGroupCardinality() throws Exception {
+        final FeatureModel model = new UVLModelFactory().parse(
+            "features\n    R\n        [1..*]\n            A\n            B\n");
+        final Cardinality cardinality = model.getRootFeature().getChildren().get(0).getCardinality();
+        assertEquals(1, cardinality.lower);
+        assertEquals(Integer.MAX_VALUE, cardinality.upper);
     }
 
     @Test
